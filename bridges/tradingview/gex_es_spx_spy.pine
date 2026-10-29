@@ -1477,6 +1477,9 @@ if enableAlerts and alertBOS and array.size(bosLevels) > 0
 //   ASIA 18:01 the evening before (dateId = the next trading day; none on Friday evening, Sunday 18:01
 //   opens Monday) · EUROPE 03:15 · PRE_OPEN 08:00 · RTH_OPEN 09:30 · OPENING_RANGE 10:30 · CLOSE 13:00.
 //   Holidays are not modelled: on a US holiday with no publication the badge says STALE, which is the truth.
+// The release on the chart: a support screenshot then says which version the user runs.
+// Keep it equal to the "release" line at the top of this file.
+const string TLADE_RELEASE = "3.6.2"
 const string PUB_TZ = "America/New_York"
 const int PUB_GRACE_MIN = 10
 
@@ -1568,4 +1571,5 @@ if barstate.islast
     string pubTxt = pubDate == "" ? (gexDataInput == "" ? "TLADe levels: built-in sample string — paste today's string from the terminal (Live GEX Override)" : "TLADe levels: publication unknown (string without T: marker — copy a fresh one from the terminal)") : "TLADe levels: " + pubDate + " " + pubSess + " " + pubHhmm + " ET"
     if pubStale
         pubTxt += "\nSTALE — expected " + expDate + " " + expSess + ": paste the latest string from the terminal"
+    pubTxt := "v" + TLADE_RELEASE + " · " + pubTxt
     table.cell(pubTable, 0, 0, pubTxt, text_color=pubStale ? color.white : color.new(color.gray, 20), bgcolor=pubStale ? color.new(color.red, 20) : color.new(color.black, 60), text_size=size.small, text_halign=text.align_left)
