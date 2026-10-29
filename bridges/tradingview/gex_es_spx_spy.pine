@@ -1,5 +1,7 @@
 //@version=6
-// TLADe GEX Levels — ES/SPX/SPY — release 3.6.0 (22 October 2026)
+// TLADe GEX Levels — ES/SPX/SPY — release 3.6.2 (29 October 2026)
+// 3.6.2 — an iPhone paste arrives URL-encoded (":" -> "%3A"): decoded in full, see "Robustness".
+// 3.6.1 — Worldlines H1 and the profile transparency (22 October 2026).
 // 3.5.1 — SPY levels were converted with a hardcoded /10. SPY tracks the index at roughly a
 //         tenth, and "roughly" is not a conversion: the real ratio was 10.033 on 12/10/2026,
 //         so every SPY level sat about 2.6 points high. The ratio now travels in the data
