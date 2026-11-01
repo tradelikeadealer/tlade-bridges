@@ -1,0 +1,195 @@
+// ═══════════════════════════════════════════════════════════════════════════════
+// TLADe Session AVWAP v3.0 — derived from the official TLADe indicator
+// ═══════════════════════════════════════════════════════════════════════════════
+// An AVWAP has two parameters only: where it anchors and when it re-anchors.
+// The four lines are one rule with four anchors, all re-anchored on the futures
+// day at 18:00 ET, and each one RUNS from its anchor to the 18:00 rollover:
+//
+//   ASIA      anchored 18:00 ET (Globex open), runs to the 18:00 rollover
+//   EUROPE    anchored 03:00 ET, runs to the 18:00 rollover
+//   USA       anchored 09:30 ET, runs to the 18:00 rollover
+//   USA PREV  the 09:30 anchor of the PREVIOUS futures day, running to the live bar
+//
+// Reference: the TLADe terminal (computeAVWAP). The arithmetic is the same block
+// as the official indicator gex_es_spx_spy.pine: HLC3, zero/na-volume bars weigh 1.
+//
+// v3.0: Asia no longer freezes at 03:00 and Europe no longer freezes at 09:30
+//       (v2.0 did); bars without volume no longer blank every line.
+// ═══════════════════════════════════════════════════════════════════════════════
+
+//@version=6
+indicator("TLADe Session AVWAP v3", overlay=true, max_labels_count=20, max_lines_count=20)
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// INPUTS
+// ═══════════════════════════════════════════════════════════════════════════════
+
+grpStyle = "🎨 Style"
+asiaCol   = input.color(#FF9800,              "Asia",          group=grpStyle, inline="c1")
+euCol     = input.color(#26A69A,              "Europe",        group=grpStyle, inline="c1")
+usaCol    = input.color(#2962FF,              "USA",           group=grpStyle, inline="c2")
+prevCol   = input.color(color.new(#2962FF,50),"USA Prev Day",  group=grpStyle, inline="c2")
+lineW     = input.int(2, "Line Width",  minval=1, maxval=4, group=grpStyle)
+
+grpShow = "👁 Visibility"
+showAsia = input.bool(true,  "Asia",             group=grpShow, inline="v1")
+showEU   = input.bool(true,  "Europe",           group=grpShow, inline="v1")
+showUSA  = input.bool(true,  "USA",              group=grpShow, inline="v2")
+showPrev = input.bool(true,  "USA Previous Day", group=grpShow, inline="v2")
+showLbl  = input.bool(true,  "Labels",           group=grpShow)
+showExt  = input.bool(true,  "Extend Lines Right", group=grpShow)
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// SESSIONS — ET (America/New_York), DST-safe
+// ═══════════════════════════════════════════════════════════════════════════════
+
+int etMins = hour(time, "America/New_York") * 60 + minute(time, "America/New_York")
+
+bool inAsia = etMins >= 1080 or etMins < 180    // 18:00-03:00
+bool inEU   = etMins >= 180 and etMins < 480    // 03:00-08:00
+bool inUS   = etMins >= 570 and etMins < 960    // 09:30-16:00
+
+// Session start = first bar IN session after being OUT (weekends and holidays included)
+bool asiaStart = inAsia and not inAsia[1]
+bool euStart   = inEU   and not inEU[1]
+bool usStart   = inUS   and not inUS[1]
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// AVWAP — same block as the official indicator
+// ═══════════════════════════════════════════════════════════════════════════════
+
+float src = hlc3
+float vol = nz(volume) > 0 ? volume : 1   // zero/na-volume bars weigh 1, as in the terminal
+
+// Asia — anchored at 18:00 ET, runs to the 18:00 rollover
+var float aSumPV = 0.0
+var float aSumV  = 0.0
+var bool asiaActive = false
+if asiaStart
+    aSumPV := src * vol
+    aSumV  := vol
+    asiaActive := true
+else if asiaActive
+    aSumPV += src * vol
+    aSumV  += vol
+float asiaVal = aSumV > 0 ? aSumPV / aSumV : na
+
+// Europe — anchored at 03:00 ET, runs to the 18:00 rollover
+var float eSumPV = 0.0
+var float eSumV  = 0.0
+var bool euActive = false
+if asiaStart
+    euActive := false  // new day: Europe hasn't started yet
+if euStart
+    eSumPV := src * vol
+    eSumV  := vol
+    euActive := true
+else if euActive
+    eSumPV += src * vol
+    eSumV  += vol
+float euVal = eSumV > 0 ? eSumPV / eSumV : na
+
+// USA — anchored at 09:30 ET, runs to the 18:00 rollover (no 16:00 cut)
+var float uSumPV = 0.0
+var float uSumV  = 0.0
+var bool usActive = false
+if asiaStart
+    usActive := false  // new day: USA hasn't started yet
+if usStart
+    uSumPV := src * vol
+    uSumV  := vol
+    usActive := true
+else if usActive
+    uSumPV += src * vol
+    uSumV  += vol
+float usaVal = uSumV > 0 ? uSumPV / uSumV : na
+
+// USA Prev Day — the same 09:30 anchor one futures day back, still running.
+// Not an `else if`: on the rollover bar it takes over yesterday's 09:30 anchor AND counts that bar.
+var float pdSumPV = 0.0
+var float pdSumV  = 0.0
+if asiaStart and uSumV > 0
+    pdSumPV := uSumPV
+    pdSumV  := uSumV
+if pdSumV > 0
+    pdSumPV += src * vol
+    pdSumV  += vol
+float prevVal = pdSumV > 0 ? pdSumPV / pdSumV : na
+
+// A line exists only while its anchor is in the current futures day
+float pAsia = showAsia and asiaActive ? asiaVal : na
+float pEU   = showEU   and euActive   ? euVal   : na
+float pUSA  = showUSA  and usActive   ? usaVal  : na
+float pPrev = showPrev and pdSumV > 0 ? prevVal : na
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// PLOTS
+// ═══════════════════════════════════════════════════════════════════════════════
+
+plot(pAsia, "AVWAP Asia",     asiaCol, lineW, style=plot.style_linebr, display=display.all - display.price_scale)
+plot(pEU,   "AVWAP Europe",   euCol,   lineW, style=plot.style_linebr, display=display.all - display.price_scale)
+plot(pUSA,  "AVWAP USA",      usaCol,  lineW, style=plot.style_linebr, display=display.all - display.price_scale)
+plot(pPrev, "AVWAP USA Prev", prevCol, lineW, style=plot.style_linebr, display=display.all - display.price_scale)
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// EXTENSION LINES (last bar only)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+var line asiaLine = na
+var line euLine   = na
+var line usaLine  = na
+var line prevLine = na
+
+f_ext(line ln, float v, color c, string st) =>
+    line out = ln
+    if na(v)
+        line.delete(out)
+        out := na
+    else if na(out)
+        out := line.new(bar_index, v, bar_index + 1, v, color=c, width=lineW, style=st, extend=extend.right)
+    else
+        line.set_xy1(out, bar_index, v)
+        line.set_xy2(out, bar_index + 1, v)
+    out
+
+if showExt and barstate.islast
+    asiaLine := f_ext(asiaLine, pAsia, asiaCol, line.style_dotted)
+    euLine   := f_ext(euLine,   pEU,   euCol,   line.style_dotted)
+    usaLine  := f_ext(usaLine,  pUSA,  usaCol,  line.style_dotted)
+    prevLine := f_ext(prevLine, pPrev, prevCol, line.style_dashed)
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// LABELS (last bar only)
+// ═══════════════════════════════════════════════════════════════════════════════
+
+var label asiaLbl = na
+var label euLbl   = na
+var label usaLbl  = na
+var label prevLbl = na
+
+f_lbl(label lb, float v, color c, string name) =>
+    label out = lb
+    if na(v)
+        label.delete(out)
+        out := na
+    else if na(out)
+        out := label.new(bar_index + 3, v, name + " " + str.tostring(v, format.mintick), style=label.style_label_left, size=size.small, textcolor=color.white, color=c)
+    else
+        label.set_xy(out, bar_index + 3, v)
+        label.set_text(out, name + " " + str.tostring(v, format.mintick))
+    out
+
+if showLbl and barstate.islast
+    asiaLbl := f_lbl(asiaLbl, pAsia, asiaCol, "ASIA")
+    euLbl   := f_lbl(euLbl,   pEU,   euCol,   "EU")
+    usaLbl  := f_lbl(usaLbl,  pUSA,  usaCol,  "USA")
+    prevLbl := f_lbl(prevLbl, pPrev, prevCol, "USA PD")
+
+// ═══════════════════════════════════════════════════════════════════════════════
+// ALERTS
+// ═══════════════════════════════════════════════════════════════════════════════
+
+float aUSA = usActive ? usaVal : na   // no USA line between the 18:00 rollover and 09:30
+alertcondition(ta.cross(close, aUSA),  "Price × USA AVWAP",      "Price crossed USA Session AVWAP")
+alertcondition(ta.cross(close, prevVal), "Price × USA Prev AVWAP", "Price crossed USA Previous Day AVWAP")
+alertcondition(ta.cross(aUSA, prevVal), "USA × USA Prev (Regime)", "Current USA AVWAP crossed Previous Day — regime change signal")

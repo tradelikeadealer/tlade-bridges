@@ -13,6 +13,7 @@ Field Ladder directly on your TradingView chart.
 | [`gex_es_spx_spy.pine`](gex_es_spx_spy.pine) | GEX Levels + BOS + Session AVWAP + Confluence — ES futures + SPX index + SPY ETF (ticker switch in the indicator settings). Source for the published TradingView script. |
 | [`gex_nq_ndx_qqq.pine`](gex_nq_ndx_qqq.pine) | Same as above for the Nasdaq family: NQ futures + NDX index + QQQ ETF. |
 | [`quantum_field_ladder.pine`](quantum_field_ladder.pine) | Quantum Field Ladder — gravitational view of dealer positioning rendered as a horizontal ladder of nodes around price. |
+| [`session_avwap.pine`](session_avwap.pine) | TLADe Session AVWAP v3 — the four session AVWAPs (Asia 18:00, Europe 03:00, USA 09:30, USA Previous Day) on their own, no payload needed. Same arithmetic as the AVWAP block of `gex_es_spx_spy.pine`: when one changes, the other follows. |
 
 ## Published versions
 
