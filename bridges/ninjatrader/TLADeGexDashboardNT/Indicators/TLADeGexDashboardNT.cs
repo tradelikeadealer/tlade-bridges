@@ -9,8 +9,12 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+// <network> — every block between these markers is the API auto-fetch. tools/build_nt8_ecosystem.py
+// deletes them to make the NinjaTrader Ecosystem edition (paste only: the Ecosystem accepts no
+// network code). Keep each block whole and the markers on their own lines.
 using System.Net;
 using System.IO;
+// </network>
 using System.Xml.Serialization;
 using System.Windows.Media;
 
@@ -115,8 +119,10 @@ namespace NinjaTrader.NinjaScript.Indicators
         private int _bosLastComputedBar = -1;
         private struct DBar { public double O, H, L, C; }
 
+        // <network>
         // ── Auto-fetch from TLADe API ──
         private static readonly string API_URL = "https://europe-west1-omggex.cloudfunctions.net/indicatorData";
+        // </network>
 
         // ── Publication age (3.6.0) ──────────────────────────────────────────────────────────
         // The data string carries "T:<dateId>,<SESSION>,<hh:mm>;" as the first row of P: — the
@@ -136,11 +142,13 @@ namespace NinjaTrader.NinjaScript.Indicators
         private const int PUB_GRACE_MIN = 10;   // minutes past the scheduled time before a publication is expected
         private string _pubDateId = "", _pubSession = "", _pubHhmm = "";   // from T:; empty when the string has none
         private bool _staleDrawn = false;
+        // <network>
         private System.Threading.Timer _catchUpTimer;
         private DateTime _lastFetchAttemptUtc = DateTime.MinValue;
         private int _catchUpMisses = 0;
         private long _freeKeyFetched = -1;
         private bool _fetchBusy = false;
+        // </network>
 
         private static int PubRank(string session) { return Array.IndexOf(PUB_SESSIONS, session ?? ""); }
 
@@ -232,9 +240,12 @@ namespace NinjaTrader.NinjaScript.Indicators
                 : $"Levels: {_pubDateId} {_pubSession} {_pubHhmm} ET";
             if (stale)
             {
-                string hint = (AutoFetchEnabled && !string.IsNullOrEmpty(ApiKey))
+                string hint = "paste the latest string from the terminal";
+                // <network>
+                hint = (AutoFetchEnabled && !string.IsNullOrEmpty(ApiKey))
                     ? "auto-fetch is retrying"
                     : "paste the latest string from the terminal, or set your API key for auto-fetch";
+                // </network>
                 label += $"{Environment.NewLine}STALE — expected {expDate} {expSession}; {hint}";
             }
             Draw.TextFixed(this, "TLADeAge", label,
@@ -246,6 +257,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                 0);
         }
 
+        // <network>
         // One HTTP call to the cloud. Returns the data string, or null (logged) when nothing usable came back.
         private string FetchFromCloud(bool live)
         {
@@ -372,6 +384,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                 Print($"[TLADe] catch-up: {ex.GetType().Name} {ex.Message}");
             }
         }
+        // </network>
 
         // Everything OnBarUpdate draws once it has decided to draw. Also the landing point of
         // the catch-up timer, through TriggerCustomEvent (NinjaScript thread, bar state valid).
@@ -384,6 +397,7 @@ namespace NinjaTrader.NinjaScript.Indicators
             if (ShowStatusText)
                 DrawStatus();
 
+            // <network>
             // Show delayed mode banner when using free data
             if (_isDelayedMode)
             {
@@ -398,6 +412,7 @@ namespace NinjaTrader.NinjaScript.Indicators
             }
             else
                 RemoveDrawObject("TLADeDelayed");
+            // </network>
 
             DrawPublicationAge();
             DrawAll();
@@ -477,8 +492,10 @@ namespace NinjaTrader.NinjaScript.Indicators
                 ProfileAllToRight = true;
 
                 ShowStatusText = false;
+                // <network>
                 AutoFetchEnabled = true;
                 ApiKey = "";
+                // </network>
 
                 // v1.1 — Breakout / Session AVWAP / Session Boxes (family parity with TV/ATAS/MW)
                 ShowBreakoutLevels = false;
@@ -530,6 +547,7 @@ namespace NinjaTrader.NinjaScript.Indicators
 
                 UpdateThemeBrushes();
                 UpdateLabelFont();
+                // <network>
                 // Fetch data from API on first load (regardless of schedule)
                 bool hasKeyEntry = !string.IsNullOrEmpty(ApiKey);
                 bool inputEmpty = string.IsNullOrEmpty(GexDataInput);
@@ -554,8 +572,10 @@ namespace NinjaTrader.NinjaScript.Indicators
                             _isDelayedMode = true;
                     }
                 }
+                // </network>
                 ParseIfChanged(force: true);
                 _prevSettingsSig = BuildSettingsSig();
+                // <network>
                 // The mount fetch already served the publication expected now: the catch-up
                 // timer must not repeat it 30 seconds later in free mode.
                 {
@@ -565,7 +585,9 @@ namespace NinjaTrader.NinjaScript.Indicators
                 }
                 if (AutoFetchEnabled)
                     StartCatchUpTimer();
+                // </network>
             }
+            // <network>
             else if (State == State.Terminated)
             {
                 if (_catchUpTimer != null)
@@ -574,6 +596,7 @@ namespace NinjaTrader.NinjaScript.Indicators
                     _catchUpTimer = null;
                 }
             }
+            // </network>
         }
 
         protected override void OnBarUpdate()
@@ -2144,11 +2167,13 @@ namespace NinjaTrader.NinjaScript.Indicators
         [Display(Name = "Max Profile Rows", GroupName = "Profile", Order = 6)]
         public int MaxProfileRows { get; set; }
 
+        // <network>
         [Display(Name = "Auto-Fetch from TLADe API", GroupName = "General Settings", Order = 1)]
         public bool AutoFetchEnabled { get; set; }
 
         [Display(Name = "API Key (from TLADe Terminal)", GroupName = "General Settings", Order = 2)]
         public string ApiKey { get; set; }
+        // </network>
 
         [Display(Name = "Show Status Text", GroupName = "Developer", Order = 0)]
         public bool ShowStatusText { get; set; }
