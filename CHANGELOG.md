@@ -8,6 +8,24 @@ has not changed since the one below it.
 
 ---
 
+## MetaTrader 5 — new, beta
+
+### TLADe Levels 1.31 · TLADe Feed 1.11 — 26 November 2026
+
+**TLADe GEX Levels for MetaTrader 5** (`bridges/mt5/`, download `TLADe-MT5.zip`). For US 500 and
+US 100 CFDs, cash or future-based. A service, *TLADe Feed*, downloads the levels every 3 minutes with
+the user's API key (free levels, three trading days old, without one); an indicator, *TLADe Levels*,
+draws them moved to the CFD's price scale: minus the ES−SPX / NQ−NDX spread published with the levels
+on a cash CFD, as they are on a future-based one, plus a fine offset. Call and Put Walls numbered as in
+the terminal (1 = the published CW 1 / PW 1, then by net GEX, from the API's `N:` row asked with
+`net=1`), Zero Gamma, Max Pain, Delta Flip, EM Globex/RTH, Vol Bands, Charm Magnet, the GEX profile
+behind the candles, the mass of each wall after the last candle, the terminal's colours (the chart's
+own come back on removal). WebRequest first; Windows' own `wininet.dll` only when WebRequest cannot
+reach the API and DLL imports are allowed (met on MetaTrader 5 build 6332). Tested on IG, US 500 and
+US Tech 100 cash CFDs.
+
+---
+
 ## Sierra Chart — new, beta
 
 ### 3.6.1 — 28 October 2026

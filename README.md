@@ -5,8 +5,8 @@
 for futures and options traders.
 
 This repo holds the integrations that run **outside** the TLADe
-terminal — on TradingView, NinjaTrader 8, ATAS, MotiveWave, Sierra Chart and
-broker/feed APIs. For indicators that run **inside** the TLADe
+terminal — on TradingView, NinjaTrader 8, ATAS, MotiveWave, Sierra Chart,
+MetaTrader 5 and broker/feed APIs. For indicators that run **inside** the TLADe
 terminal itself (drawn natively on its LWChart canvas), see
 [`../native/`](native/).
 
@@ -41,6 +41,7 @@ TLADe team.
 | [TradingView Pine](bridges/) (in repo terminal/TV-Indicators/) | **Ready** | Pine v6 indicators for ES/SPX/SPY and NQ/NDX/QQQ — published on TradingView | Pine |
 | [Interactive Brokers](bridges/ib/) | **Ready** | TWS / IB Gateway | Python |
 | [Rithmic](bridges/rithmic/) | **Ready** | R\|Protocol direct (Apex, TopstepTrader, Bulenox, Earn2Trade + 12 other prop firms) | Python |
+| [MetaTrader 5](bridges/mt5/) | **Beta** | US 500 / US 100 CFDs: the TLADe levels moved to the CFD's price scale, walls numbered as in the terminal, GEX profile. A service downloads them with your API key, an indicator draws them. Tested on IG. | MQL5 |
 | [Sierra Chart](bridges/sierra/) | **Beta** | ACSIL study: the TLADe indicator as on ATAS / NinjaTrader / MotiveWave, auto-fetched with your API key. Network code from Alex's study, below. | C++ |
 | [Rithmic — Bulenox fix](https://github.com/tradelikeadealer/tlade-bridges/releases/tag/rithmic-bulenox-fix) | **Variant** | Same bridge, logs into the market-data and history plants only. For Bulenox and any Rithmic login that answers `rpCode 13 permission denied` on the order plant. | Python |
 

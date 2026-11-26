@@ -139,6 +139,15 @@ jobs:
           cp bridges/sierra/alex/TLADe_quantum_field_ladder.cpp    pkg-sc-alex/TLADe-SierraChart-QuantumLadder-Alex/
           cp bridges/sierra/alex/TLADe_quantum_field_ladder_64.dll pkg-sc-alex/TLADe-SierraChart-QuantumLadder-Alex/
           ( cd pkg-sc-alex && zip -r "$GITHUB_WORKSPACE/TLADe-SierraChart-QuantumLadder-Alex.zip" TLADe-SierraChart-QuantumLadder-Alex )
+          # MetaTrader 5 (26 November 2026): a service and an indicator, from a NAMED LIST like every
+          # other asset here. The .ex5 files are compiled with MetaEditor on Windows and committed, as
+          # the ATAS and Sierra DLLs are: the CI cannot compile MQL5. Zipped in MetaTrader's own MQL5
+          # folder layout, so the user unzips it straight into the terminal's data folder.
+          mkdir -p pkg-mt5/MQL5/Services/TLADe pkg-mt5/MQL5/Indicators/TLADe
+          cp "bridges/mt5/TLADe Feed.mq5"   "bridges/mt5/TLADe Feed.ex5"   pkg-mt5/MQL5/Services/TLADe/
+          cp "bridges/mt5/TLADe Levels.mq5" "bridges/mt5/TLADe Levels.ex5" pkg-mt5/MQL5/Indicators/TLADe/
+          cp bridges/mt5/README.md pkg-mt5/
+          ( cd pkg-mt5 && zip -r "$GITHUB_WORKSPACE/TLADe-MT5.zip" MQL5 README.md )
           # All-in-one bundle (for legacy bookmarks pointing to the previous
           # main.zip pattern, and for users who want every bridge at once).
           mkdir -p pkg-all/TLADe-AllBridges
@@ -158,7 +167,7 @@ jobs:
           # back, this build STOPS instead of shipping it. A list you must
           # remember to extend is not a safeguard; a build that refuses is.
           STALE=$(find bridges -type d \( -name '_archive_*' -o -name original -o -name mac -o -name '*_20[0-9][0-9][0-9][0-9][0-9][0-9]' \) -print)
-          STALE="$STALE$(find bridges -type f \( -name '*([0-9])*' -o -name 'TLADe-ATAS-Bundle.zip' -o -name 'TLADeGexDashboardNT.zip' \) -print)"
+          STALE="$STALE$(find bridges -type f \( -name '*([0-9])*' -o -name 'TLADe-ATAS-Bundle.zip' -o -name 'TLADeGexDashboardNT.zip' -o -name 'TLADe-MT5.zip' \) -print)"
           if [ -n "$STALE" ]; then
             echo "ERROR: superseded or duplicate-named copies are back in the repository:"
             echo "$STALE"
@@ -203,6 +212,7 @@ jobs:
           | Quantower indicator | `GammaExposure-Quantower.zip` |
           | Sierra Chart study, beta (TLADe GEX Dashboard) | `TLADe-SierraChart.zip` |
           | Sierra Chart, Quantum Field Ladder by Alex (community) | `TLADe-SierraChart-QuantumLadder-Alex.zip` |
+          | MetaTrader 5, beta (US 500 / US 100 CFDs: service + indicator) | `TLADe-MT5.zip` |
 
           Source: `bridges/<feed>/` in the repo. Pick the feed you use,
           download the matching zip, "Extract All", run `start.bat`.
@@ -233,5 +243,6 @@ jobs:
             GammaExposure-Quantower.zip
             TLADe-SierraChart.zip
             TLADe-SierraChart-QuantumLadder-Alex.zip
+            TLADe-MT5.zip
           make_latest: true
           fail_on_unmatched_files: true
