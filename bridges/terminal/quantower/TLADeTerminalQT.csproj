@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- TLADe Terminal view for Quantower, payload v3. The calculations are the shared .NET half in ../calc, compiled in unchanged.
+       Quantower 1.146.18 runs on .NET 10 with the Windows Desktop framework (Starter.runtimeconfig.json): System.Drawing comes from it. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>TLADeTerminalQT</AssemblyName>
+    <RootNamespace>TLADe.Quantower</RootNamespace>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="TLADeTerminalQT.cs" />
+    <Compile Include="..\calc\*.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="TradingPlatform.BusinessLayer"><HintPath>C:\Quantower\TradingPlatform\v1.146.18\bin\TradingPlatform.BusinessLayer.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+</Project>

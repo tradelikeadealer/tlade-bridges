@@ -8,6 +8,24 @@ has not changed since the one below it.
 
 ---
 
+## TLADe Terminal — new, beta
+
+### 1.0.0 — 8 December 2026
+
+**TLADe Terminal** (`bridges/terminal/`) brings the terminal's own view to NinjaTrader 8, ATAS, Quantower, MotiveWave,
+Sierra Chart and MetaTrader 5. It installs **next to** the TLADe GEX indicators, under its own name: nothing installed
+before changes. It reads the levels with the user's API key (live with Premium, otherwise the publication of three days
+ago) and computes the view from the platform's own candles, with the terminal's rules: the GEX column TOT / NET, the
+levels the terminal selects for the chart (same Levels and range settings), Zero Gamma, Max Pain, Delta Flip, Vol Bands,
+Expected Move, Charm Magnet, the day's high / low, the Analysis column with the reclaim and target stages and their
+Hold / Break %, and the H1 displacement lines; breakouts, FVG, session AVWAP, session boxes and PDH / PDL / PWH / PWL
+in the settings. Checked against the terminal on archived ES and NQ sessions (levels, Analysis, Hold / Break), and run
+on live charts on every platform. Downloads: `TLADe-Terminal-NT8.zip`, `TLADe-Terminal-ATAS.zip`,
+`TLADe-Terminal-Quantower.zip`, `TLADeTerminalMW.jar`, `TLADe-Terminal-SierraChart.zip`, `TLADe-Terminal-MT5.zip`
+(US 500 / US 100 CFDs). Known differences, all from the platform's candles: see `bridges/terminal/README.md`.
+
+---
+
 ## MetaTrader 5 — new, beta
 
 ### TLADe Levels 1.31 · TLADe Feed 1.11 — 26 November 2026

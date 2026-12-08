@@ -148,6 +148,28 @@ jobs:
           cp "bridges/mt5/TLADe Levels.mq5" "bridges/mt5/TLADe Levels.ex5" pkg-mt5/MQL5/Indicators/TLADe/
           cp bridges/mt5/README.md pkg-mt5/
           ( cd pkg-mt5 && zip -r "$GITHUB_WORKSPACE/TLADe-MT5.zip" MQL5 README.md )
+          # TLADe Terminal 1.0.0 beta (8 December 2026): the terminal's view, one download per platform, each from a
+          # NAMED LIST. It installs NEXT TO the GEX indicators above, under its own name. bridges/terminal is generated
+          # from the TLADe repo (tools/indicatorV3/publish_bridge.sh); the DLLs, the jar and the .ex5 are built there and
+          # committed, as the other platform binaries: the CI cannot compile against ATAS, Quantower, Sierra or MetaTrader.
+          T=bridges/terminal
+          mkdir -p pkg-tnt/Indicators
+          cp $T/nt8/TLADeTerminalNT.cs $T/calc/*.cs pkg-tnt/Indicators/
+          cp bridges/ninjatrader/TLADeGexDashboardNT/Info.xml pkg-tnt/
+          ( cd pkg-tnt && zip -r "$GITHUB_WORKSPACE/TLADe-Terminal-NT8.zip" Indicators Info.xml )
+          mkdir -p pkg-tatas/TLADe-Terminal-ATAS pkg-tqt/TLADe-Terminal-Quantower pkg-tsc/TLADe-Terminal-SierraChart
+          cp $T/atas/TLADeTerminalATAS.dll $T/README.md pkg-tatas/TLADe-Terminal-ATAS/
+          ( cd pkg-tatas && zip -r "$GITHUB_WORKSPACE/TLADe-Terminal-ATAS.zip" TLADe-Terminal-ATAS )
+          cp $T/quantower/TLADeTerminalQT.dll $T/README.md pkg-tqt/TLADe-Terminal-Quantower/
+          ( cd pkg-tqt && zip -r "$GITHUB_WORKSPACE/TLADe-Terminal-Quantower.zip" TLADe-Terminal-Quantower )
+          cp $T/sierra/TLADe_Terminal_64.dll $T/README.md pkg-tsc/TLADe-Terminal-SierraChart/
+          ( cd pkg-tsc && zip -r "$GITHUB_WORKSPACE/TLADe-Terminal-SierraChart.zip" TLADe-Terminal-SierraChart )
+          cp $T/mw/TLADeTerminalMW.jar "$GITHUB_WORKSPACE/TLADeTerminalMW.jar"
+          mkdir -p pkg-tmt5/MQL5/Indicators/TLADe pkg-tmt5/MQL5/Libraries
+          cp "$T/mt5/TLADe Terminal.mq5" "$T/mt5/TLADe Terminal.ex5" pkg-tmt5/MQL5/Indicators/TLADe/
+          cp $T/mt5/TLADe_Terminal_MT5.dll pkg-tmt5/MQL5/Libraries/
+          cp $T/README.md pkg-tmt5/
+          ( cd pkg-tmt5 && zip -r "$GITHUB_WORKSPACE/TLADe-Terminal-MT5.zip" MQL5 README.md )
           # All-in-one bundle (for legacy bookmarks pointing to the previous
           # main.zip pattern, and for users who want every bridge at once).
           mkdir -p pkg-all/TLADe-AllBridges
@@ -213,6 +235,13 @@ jobs:
           | Sierra Chart study, beta (TLADe GEX Dashboard) | `TLADe-SierraChart.zip` |
           | Sierra Chart, Quantum Field Ladder by Alex (community) | `TLADe-SierraChart-QuantumLadder-Alex.zip` |
           | MetaTrader 5, beta (US 500 / US 100 CFDs: service + indicator) | `TLADe-MT5.zip` |
+          | **TLADe Terminal (beta)** — the terminal's view, next to the indicators above | |
+          | TLADe Terminal · NinjaTrader 8 | `TLADe-Terminal-NT8.zip` |
+          | TLADe Terminal · ATAS | `TLADe-Terminal-ATAS.zip` |
+          | TLADe Terminal · Quantower | `TLADe-Terminal-Quantower.zip` |
+          | TLADe Terminal · MotiveWave (one jar: macOS, Windows, Linux) | `TLADeTerminalMW.jar` |
+          | TLADe Terminal · Sierra Chart | `TLADe-Terminal-SierraChart.zip` |
+          | TLADe Terminal · MetaTrader 5 (US 500 / US 100 CFDs) | `TLADe-Terminal-MT5.zip` |
 
           Source: `bridges/<feed>/` in the repo. Pick the feed you use,
           download the matching zip, "Extract All", run `start.bat`.
@@ -244,5 +273,11 @@ jobs:
             TLADe-SierraChart.zip
             TLADe-SierraChart-QuantumLadder-Alex.zip
             TLADe-MT5.zip
+            TLADe-Terminal-NT8.zip
+            TLADe-Terminal-ATAS.zip
+            TLADe-Terminal-Quantower.zip
+            TLADeTerminalMW.jar
+            TLADe-Terminal-SierraChart.zip
+            TLADe-Terminal-MT5.zip
           make_latest: true
           fail_on_unmatched_files: true

@@ -42,6 +42,7 @@ TLADe team.
 | [Interactive Brokers](bridges/ib/) | **Ready** | TWS / IB Gateway | Python |
 | [Rithmic](bridges/rithmic/) | **Ready** | R\|Protocol direct (Apex, TopstepTrader, Bulenox, Earn2Trade + 12 other prop firms) | Python |
 | [MetaTrader 5](bridges/mt5/) | **Beta** | US 500 / US 100 CFDs: the TLADe levels moved to the CFD's price scale, walls numbered as in the terminal, GEX profile. A service downloads them with your API key, an indicator draws them. Tested on IG. | MQL5 |
+| [TLADe Terminal](bridges/terminal/) | **Beta** | The terminal's view on NinjaTrader 8, ATAS, Quantower, MotiveWave, Sierra Chart and MetaTrader 5: GEX column TOT / NET, the levels the terminal selects, the Analysis column with Hold / Break, H1 lines. Installs next to the GEX indicators, with your API key. | C#, Java, C++ |
 | [Sierra Chart](bridges/sierra/) | **Beta** | ACSIL study: the TLADe indicator as on ATAS / NinjaTrader / MotiveWave, auto-fetched with your API key. Network code from Alex's study, below. | C++ |
 | [Rithmic — Bulenox fix](https://github.com/tradelikeadealer/tlade-bridges/releases/tag/rithmic-bulenox-fix) | **Variant** | Same bridge, logs into the market-data and history plants only. For Bulenox and any Rithmic login that answers `rpCode 13 permission denied` on the order plant. | Python |
 
